@@ -1,0 +1,18 @@
+# Maven build output
+target/
+.mvn/
+
+# Local secrets (never commit MySQL password or custom JWT keys)
+src/main/resources/application-local.properties
+
+# Design / Scratch / Archive / OS files
+*.excalidraw
+*.zip
+.DS_Store
+*.log
+
+# Eclipse / STS metadata
+.classpath
+.project
+.settings/
+.factorypath

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Repair - AssetWatch</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container container-narrow">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Update Repair Ticket</h1>
+            <p class="page-subtitle">Update vendor progress, resolve ticket, or retire unrepairable hardware</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="meta-strip">
+            <span><strong>Asset:</strong> <span th:text="${repair.asset.assetName + ' (' + repair.asset.serialNo + ')'}"></span></span>
+            <span><strong>Purchase Cost:</strong> <span th:text="${repair.asset.cost}"></span></span>
+            <span><strong>Total Repair Spend:</strong> <span th:text="${totalRepairCost}"></span></span>
+        </div>
+
+        <div class="alert alert-warning" th:if="${exceedsHalfCost}">
+            Cumulative repair cost exceeds 50% of this asset's purchase cost. Consider retiring the asset when resolving.
+        </div>
+
+        <form th:action="@{/repairs/edit/{id}(id=${repair.id})}" th:object="${repair}" method="post">
+            <div class="form-group">
+                <label for="issue">Issue Description</label>
+                <input type="text" id="issue" th:field="*{issue}">
+                <span class="error-text" th:if="${#fields.hasErrors('issue')}" th:errors="*{issue}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="vendorName">Vendor Name</label>
+                <input type="text" id="vendorName" th:field="*{vendorName}">
+                <span class="error-text" th:if="${#fields.hasErrors('vendorName')}" th:errors="*{vendorName}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="vendorContact">Vendor Contact</label>
+                <input type="text" id="vendorContact" th:field="*{vendorContact}">
+                <span class="error-text" th:if="${#fields.hasErrors('vendorContact')}" th:errors="*{vendorContact}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="sentDate">Sent Date</label>
+                <input type="date" id="sentDate" th:field="*{sentDate}">
+                <span class="error-text" th:if="${#fields.hasErrors('sentDate')}" th:errors="*{sentDate}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="resolveDate">Resolve Date (auto-filled when RESOLVED if left blank)</label>
+                <input type="date" id="resolveDate" th:field="*{resolveDate}">
+            </div>
+
+            <div class="form-group">
+                <label for="repairCost">Repair Cost</label>
+                <input type="number" step="0.01" id="repairCost" th:field="*{repairCost}">
+                <span class="error-text" th:if="${#fields.hasErrors('repairCost')}" th:errors="*{repairCost}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="repairStatus">Repair Status</label>
+                <select id="repairStatus" th:field="*{repairStatus}">
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="retireAsset" value="true">
+                    <span>If RESOLVED, mark asset as RETIRED instead of AVAILABLE</span>
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Ticket</button>
+                <a th:href="@{/repairs/list}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

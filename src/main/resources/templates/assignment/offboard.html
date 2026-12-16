@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offboarding Clearance - AssetWatch</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Employee Offboarding Clearance</h1>
+            <p class="page-subtitle">Verifies whether the employee holds any unreturned company hardware</p>
+        </div>
+        <div class="cell-actions">
+            <a th:href="@{/assignments/history}" class="btn btn-outline">Back to Custody History</a>
+            <a th:href="@{/dashboard}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="meta-strip">
+            <span><strong>Employee:</strong> <span th:text="${employee.firstName + ' ' + employee.lastName}"></span></span>
+            <span><strong>Email:</strong> <span th:text="${employee.email}"></span></span>
+            <span><strong>Department:</strong> <span th:text="${employee.department}"></span></span>
+            <span>
+                <strong>Clearance:</strong>
+                <span class="pill" th:if="${cleared}" th:classappend="'pill-green'">CLEARED</span>
+                <span class="pill" th:unless="${cleared}" th:classappend="'pill-red'">BLOCKED</span>
+            </span>
+        </div>
+
+        <div class="alert alert-success" th:if="${cleared}">
+            <strong>CLEARANCE STATUS: CLEARED</strong> &mdash; This employee has returned all company assets.
+        </div>
+
+        <div class="alert alert-danger" th:unless="${cleared}">
+            <strong>CLEARANCE STATUS: BLOCKED</strong> &mdash; This employee still holds unreturned assets listed below.
+        </div>
+
+        <div class="table-wrap" th:unless="${cleared}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Assignment ID</th>
+                        <th>Asset Name</th>
+                        <th>Serial No</th>
+                        <th>Category</th>
+                        <th>Assign Date</th>
+                        <th>Condition Note</th>
+                        <th>Quick Return</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="asg : ${unreturnedAssets}">
+                        <td th:text="${asg.id}"></td>
+                        <td th:text="${asg.asset.assetName}"></td>
+                        <td class="cell-muted" th:text="${asg.asset.serialNo}"></td>
+                        <td th:text="${asg.asset.category}"></td>
+                        <td th:text="${asg.assignDate}"></td>
+                        <td class="cell-muted" th:text="${asg.conditionNote}"></td>
+                        <td>
+                            <form th:action="@{/assignments/return/{id}(id=${asg.id})}" method="post" style="display:inline;">
+                                <input type="hidden" name="damaged" value="false">
+                                <button type="submit" class="btn btn-sm btn-primary">Mark Returned</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Scalable Switch Employee Lookup -->
+        <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border-color);">
+            <span class="section-label">Check Another Employee</span>
+            <form th:action="@{/assignments/offboard/search}" method="get" class="lookup-form">
+                <input type="hidden" name="source" value="history">
+                <input type="text"
+                       name="query"
+                       list="offboardEmployeeList"
+                       placeholder="Search employee by name or email..."
+                       autocomplete="off"
+                       required>
+                <datalist id="offboardEmployeeList">
+                    <option th:each="emp : ${employees}"
+                            th:value="${emp.email}"
+                            th:text="${emp.firstName + ' ' + emp.lastName + ' (' + emp.department + ')'}"></option>
+                </datalist>
+                <button type="submit" class="btn btn-primary">Check Clearance</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

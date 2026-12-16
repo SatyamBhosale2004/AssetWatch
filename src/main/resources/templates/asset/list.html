@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assets - AssetWatch</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Asset Inventory</h1>
+            <p class="page-subtitle">Manage active hardware records, warranty timelines, and lifecycle states</p>
+        </div>
+        <a th:href="@{/assets/add}" class="btn btn-primary">+ Add New Asset</a>
+    </div>
+
+    <div class="card">
+        <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+        <div class="toolbar">
+            <form th:action="@{/assets/list}" method="get" class="search-form">
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="Search by asset name...">
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a th:href="@{/assets/list}" class="btn btn-outline">Reset</a>
+            </form>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Asset Name</th>
+                        <th>Serial No</th>
+                        <th>Category</th>
+                        <th>Cost</th>
+                        <th>Purchase Date</th>
+                        <th>Warranty Expiry</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="a : ${assets}">
+                        <td th:text="${a.id}"></td>
+                        <td>
+                            <span th:text="${a.assetName}"></span>
+                            <span class="pill pill-red" style="margin-left: 6px;" th:if="${highCostAssetIds.contains(a.id)}">&gt;50% Repair Cost</span>
+                        </td>
+                        <td class="cell-muted" th:text="${a.serialNo}"></td>
+                        <td th:text="${a.category}"></td>
+                        <td th:text="${a.cost}"></td>
+                        <td th:text="${a.purchaseDate}"></td>
+                        <td th:text="${a.warrantyExpiry}"></td>
+                        <td>
+                            <span class="pill"
+                                  th:classappend="${a.assetStatus.name() == 'AVAILABLE'} ? 'pill-green' :
+                                                  (${a.assetStatus.name() == 'ASSIGNED'} ? 'pill-cyan' :
+                                                  (${a.assetStatus.name() == 'UNDER_REPAIR'} ? 'pill-amber' : 'pill-red'))"
+                                  th:text="${a.assetStatus}"></span>
+                        </td>
+                        <td>
+                            <div class="cell-actions">
+                                <a th:if="${a.assetStatus.name() != 'RETIRED'}"
+                                   th:href="@{/assets/edit/{id}(id=${a.id})}" class="btn btn-sm btn-outline">Edit</a>
+                                <a th:href="@{/assets/delete/{id}(id=${a.id})}"
+                                   class="btn btn-sm btn-danger-outline"
+                                   onclick="return confirm('Soft delete this asset?');">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(assets)}">
+                        <td colspan="9" class="empty-state">No active assets found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav class="navbar" th:fragment="navbar">
+    <div class="navbar-inner">
+        <div class="navbar-left">
+            <a class="navbar-brand" th:href="@{/}">AssetWatch</a>
+            <div class="navbar-links" th:if="${isLoggedIn}">
+                <!-- Admin Navigation -->
+                <th:block th:if="${isAdmin}">
+                    <a th:href="@{/dashboard}"
+                       th:classappend="${currentPath != null and currentPath == '/dashboard'} ? 'active'">Dashboard</a>
+                    <a th:href="@{/assets/list}"
+                       th:classappend="${currentPath != null and currentPath.startsWith('/assets')} ? 'active'">Assets</a>
+                    <a th:href="@{/repairs/list}"
+                       th:classappend="${currentPath != null and currentPath.startsWith('/repairs')} ? 'active'">Repairs</a>
+                    <a th:href="@{/assignments/history}"
+                       th:classappend="${currentPath != null and currentPath.startsWith('/assignments')} ? 'active'">Custody &amp; Offboarding</a>
+                </th:block>
+                <!-- Employee Navigation -->
+                <th:block th:unless="${isAdmin}">
+                    <a th:href="@{/user/assets}"
+                       th:classappend="${currentPath != null and currentPath.startsWith('/user/assets')} ? 'active'">Browse Assets</a>
+                    <a th:href="@{/assignments/my-assets}"
+                       th:classappend="${currentPath != null and currentPath.startsWith('/assignments/my-assets')} ? 'active'">My Assets</a>
+                </th:block>
+            </div>
+        </div>
+
+        <div class="navbar-right" th:if="${isLoggedIn}">
+            <span class="navbar-user" th:text="${currentUserEmail}"></span>
+            <a th:href="@{/logout}" class="btn-logout">Logout</a>
+        </div>
+    </div>
+</nav>
+</body>
+</html>
