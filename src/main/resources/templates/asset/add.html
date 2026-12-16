@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Asset - AssetWatch</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container container-narrow">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Add New Asset</h1>
+            <p class="page-subtitle">Register hardware into the active inventory as AVAILABLE</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+        <form th:action="@{/assets/add}" th:object="${asset}" method="post">
+            <div class="form-group">
+                <label for="assetName">Asset Name</label>
+                <input type="text" id="assetName" th:field="*{assetName}" placeholder="e.g. ThinkPad X1 Carbon">
+                <span class="error-text" th:if="${#fields.hasErrors('assetName')}" th:errors="*{assetName}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="serialNo">Serial Number</label>
+                <input type="text" id="serialNo" th:field="*{serialNo}" placeholder="e.g. SN-TPX1-1001">
+                <span class="error-text" th:if="${#fields.hasErrors('serialNo')}" th:errors="*{serialNo}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" th:field="*{category}">
+                    <option value="">-- Select Category --</option>
+                    <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
+                </select>
+                <span class="error-text" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="cost">Purchase Cost</label>
+                <input type="number" step="0.01" id="cost" th:field="*{cost}" placeholder="0.00">
+                <span class="error-text" th:if="${#fields.hasErrors('cost')}" th:errors="*{cost}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="purchaseDate">Purchase Date</label>
+                <input type="date" id="purchaseDate" th:field="*{purchaseDate}">
+                <span class="error-text" th:if="${#fields.hasErrors('purchaseDate')}" th:errors="*{purchaseDate}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="warrantyExpiry">Warranty Expiry Date</label>
+                <input type="date" id="warrantyExpiry" th:field="*{warrantyExpiry}">
+                <span class="error-text" th:if="${#fields.hasErrors('warrantyExpiry')}" th:errors="*{warrantyExpiry}"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Asset</button>
+                <a th:href="@{/assets/list}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
