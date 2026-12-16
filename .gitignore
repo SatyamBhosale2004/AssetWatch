@@ -1,4 +1,4 @@
-@"
+
 target/
 .classpath
 .project
@@ -6,4 +6,3 @@ target/
 .settings/
 application-local.properties
 .DS_Store
-"@ | Set-Content -Encoding UTF8 .gitignore
