@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Available Assets - AssetWatch</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Available IT Assets</h1>
+            <p class="page-subtitle">Browse unassigned hardware and claim an asset into your custody</p>
+        </div>
+        <a th:href="@{/assignments/my-assets}" class="btn btn-outline">View My Assets</a>
+    </div>
+
+    <div class="card">
+        <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+        <div class="toolbar">
+            <form th:action="@{/user/assets}" method="get" class="search-form">
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="Search available assets...">
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a th:href="@{/user/assets}" class="btn btn-outline">Reset</a>
+            </form>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Asset Name</th>
+                        <th>Serial No</th>
+                        <th>Category</th>
+                        <th>Warranty Expiry</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="a : ${assets}">
+                        <td th:text="${a.id}"></td>
+                        <td th:text="${a.assetName}"></td>
+                        <td class="cell-muted" th:text="${a.serialNo}"></td>
+                        <td th:text="${a.category}"></td>
+                        <td th:text="${a.warrantyExpiry}"></td>
+                        <td><span class="pill pill-green" th:text="${a.assetStatus}"></span></td>
+                        <td>
+                            <form th:action="@{/assignments/claim/{id}(id=${a.id})}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-primary"
+                                        onclick="return confirm('Claim this asset in your custody?');">Claim Asset</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(assets)}">
+                        <td colspan="7" class="empty-state">No available assets match your search.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

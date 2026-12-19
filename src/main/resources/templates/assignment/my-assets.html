@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Assigned Assets - AssetWatch</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">My Assigned Assets</h1>
+            <p class="page-subtitle">Your active custody items and previous assignment history</p>
+        </div>
+        <a th:href="@{/user/assets}" class="btn btn-primary">Browse Available Assets</a>
+    </div>
+
+    <div class="card">
+        <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Assignment ID</th>
+                        <th>Asset Name</th>
+                        <th>Serial No</th>
+                        <th>Category</th>
+                        <th>Assign Date</th>
+                        <th>Return Date</th>
+                        <th>Condition Note</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="asg : ${assignments}">
+                        <td th:text="${asg.id}"></td>
+                        <td th:text="${asg.asset.assetName}"></td>
+                        <td class="cell-muted" th:text="${asg.asset.serialNo}"></td>
+                        <td th:text="${asg.asset.category}"></td>
+                        <td th:text="${asg.assignDate}"></td>
+                        <td th:text="${asg.returnDate != null ? asg.returnDate : 'In Custody'}"></td>
+                        <td class="cell-muted" th:text="${asg.conditionNote}"></td>
+                        <td>
+                            <span class="pill"
+                                  th:classappend="${asg.assignmentStatus.name() == 'ACTIVE'} ? 'pill-cyan' : 'pill-green'"
+                                  th:text="${asg.assignmentStatus}"></span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(assignments)}">
+                        <td colspan="8" class="empty-state">You have no assigned assets yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
