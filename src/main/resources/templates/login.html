@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AssetWatch</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="auth-container">
+    <div class="card">
+        <div class="page-header" style="margin-bottom: 18px;">
+            <div>
+                <h1 class="page-title" style="font-size: 20px;">Sign in to AssetWatch</h1>
+                <p class="page-subtitle">IT Asset Lifecycle &amp; Custody Management</p>
+            </div>
+        </div>
+
+        <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+        <div class="alert alert-success" th:if="${param.logout}">You have been logged out successfully.</div>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="name@company.com">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter your password">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Sign In</button>
+        </form>
+
+        <p class="auth-footer">
+            New employee? <a th:href="@{/signup}">Create an account</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>
