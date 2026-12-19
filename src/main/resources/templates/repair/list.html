@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repairs - AssetWatch</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Repair Tickets</h1>
+            <p class="page-subtitle">Track vendor repairs and monitor cumulative 50% cost-to-value thresholds</p>
+        </div>
+        <a th:href="@{/repairs/add}" class="btn btn-primary">+ Log Repair Ticket</a>
+    </div>
+
+    <div class="card">
+        <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Asset</th>
+                        <th>Issue</th>
+                        <th>Vendor</th>
+                        <th>Sent Date</th>
+                        <th>Repair Cost</th>
+                        <th>50% Cost Alert</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${repairs}">
+                        <td th:text="${r.id}"></td>
+                        <td>
+                            <div th:text="${r.asset.assetName}"></div>
+                            <div class="cell-muted" th:text="${r.asset.serialNo}"></div>
+                        </td>
+                        <td th:text="${r.issue}"></td>
+                        <td>
+                            <div th:text="${r.vendorName}"></div>
+                            <div class="cell-muted" th:text="${r.vendorContact}"></div>
+                        </td>
+                        <td th:text="${r.sentDate}"></td>
+                        <td th:text="${r.repairCost}"></td>
+                        <td>
+                            <span class="pill pill-red" th:if="${highCostAssetIds.contains(r.asset.id)}"
+                                  th:text="${'Total: ' + repairTotals[r.asset.id] + ' (&gt;50% of ' + r.asset.cost + ')'}"></span>
+                            <span class="pill pill-green" th:unless="${highCostAssetIds.contains(r.asset.id)}">Within Limit</span>
+                        </td>
+                        <td>
+                            <span class="pill"
+                                  th:classappend="${r.repairStatus.name() == 'RESOLVED'} ? 'pill-green' :
+                                                  (${r.repairStatus.name() == 'IN_PROGRESS'} ? 'pill-cyan' : 'pill-amber')"
+                                  th:text="${r.repairStatus}"></span>
+                        </td>
+                        <td>
+                            <div class="cell-actions">
+                                <a th:href="@{/repairs/edit/{id}(id=${r.id})}" class="btn btn-sm btn-outline">Edit</a>
+                                <a th:href="@{/repairs/delete/{id}(id=${r.id})}"
+                                   class="btn btn-sm btn-danger-outline"
+                                   onclick="return confirm('Delete this repair ticket?');">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(repairs)}">
+                        <td colspan="9" class="empty-state">No repair tickets logged yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
