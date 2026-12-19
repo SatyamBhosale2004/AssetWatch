@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Repair - AssetWatch</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container container-narrow">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Log Repair Ticket</h1>
+            <p class="page-subtitle">Send an eligible asset to an external vendor and mark it UNDER_REPAIR</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+        <form th:action="@{/repairs/add}" th:object="${repair}" method="post">
+            <div class="form-group">
+                <label for="assetId">Select Asset (AVAILABLE or UNDER_REPAIR)</label>
+                <select id="assetId" name="assetId" required>
+                    <option value="">-- Choose Asset --</option>
+                    <option th:each="a : ${assets}"
+                            th:value="${a.id}"
+                            th:selected="${selectedAssetId != null and selectedAssetId == a.id}"
+                            th:text="${a.assetName + ' [' + a.serialNo + '] - ' + a.assetStatus}"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="issue">Issue Description</label>
+                <input type="text" id="issue" th:field="*{issue}" placeholder="Describe hardware fault">
+                <span class="error-text" th:if="${#fields.hasErrors('issue')}" th:errors="*{issue}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="vendorName">Vendor Name</label>
+                <input type="text" id="vendorName" th:field="*{vendorName}" placeholder="Authorized service center">
+                <span class="error-text" th:if="${#fields.hasErrors('vendorName')}" th:errors="*{vendorName}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="vendorContact">Vendor Contact</label>
+                <input type="text" id="vendorContact" th:field="*{vendorContact}" placeholder="Phone or email">
+                <span class="error-text" th:if="${#fields.hasErrors('vendorContact')}" th:errors="*{vendorContact}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="sentDate">Sent Date</label>
+                <input type="date" id="sentDate" th:field="*{sentDate}">
+                <span class="error-text" th:if="${#fields.hasErrors('sentDate')}" th:errors="*{sentDate}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="repairCost">Estimated / Actual Repair Cost</label>
+                <input type="number" step="0.01" id="repairCost" th:field="*{repairCost}">
+                <span class="error-text" th:if="${#fields.hasErrors('repairCost')}" th:errors="*{repairCost}"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Ticket</button>
+                <a th:href="@{/repairs/list}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
