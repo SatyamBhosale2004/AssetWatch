@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AssetWatch</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">IT Asset Admin Dashboard</h1>
+            <p class="page-subtitle">
+                <span th:text="${todayFormatted}"></span> &middot; CDAC Asset Management
+            </p>
+        </div>
+    </div>
+
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <!-- Clean Greeting Banner -->
+    <div class="greeting-banner">
+        <h2 th:text="${'Hi, ' + (currentUserName != null and !currentUserName.isEmpty() ? currentUserName : 'Admin')}">Hi, Admin</h2>
+        <p>Overview of active inventory, custody distribution, warranty expirations, and maintenance thresholds.</p>
+    </div>
+
+    <!-- 6-Card KPI Stat Grid -->
+    <div class="kpi-grid">
+        <div class="kpi-card kpi-card-primary">
+            <div class="kpi-label">Total Active Assets</div>
+            <div class="kpi-value kpi-value-accent" th:text="${totalAssets}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Available</div>
+            <div class="kpi-value" th:text="${availableAssets}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Assigned</div>
+            <div class="kpi-value" th:text="${assignedAssets}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Under Repair</div>
+            <div class="kpi-value kpi-value-amber" th:text="${underRepairAssets}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Retired</div>
+            <div class="kpi-value" th:text="${retiredAssets}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Open Repairs</div>
+            <div class="kpi-value kpi-value-red" th:text="${openRepairs}">0</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions & Scalable Offboarding Lookup (2-Column Split) -->
+    <div class="card">
+        <div class="split-grid">
+            <div>
+                <span class="section-label">Quick Actions</span>
+                <div class="action-group">
+                    <a th:href="@{/assets/add}" class="btn btn-primary">+ Add New Asset</a>
+                    <a th:href="@{/repairs/add}" class="btn btn-outline">+ Log Repair Ticket</a>
+                    <a th:href="@{/assignments/history}" class="btn btn-outline">View Custody Trail</a>
+                </div>
+            </div>
+
+            <div class="split-col-divider">
+                <span class="section-label">Employee Offboarding Clearance Check</span>
+                <form th:action="@{/assignments/offboard/search}" method="get" class="lookup-form">
+                    <input type="hidden" name="source" value="dashboard">
+                    <input type="text"
+                           name="query"
+                           list="dashboardEmployeeList"
+                           placeholder="Search employee name or email..."
+                           autocomplete="off"
+                           required>
+                    <datalist id="dashboardEmployeeList">
+                        <option th:each="emp : ${employees}"
+                                th:value="${emp.email}"
+                                th:text="${emp.firstName + ' ' + emp.lastName + ' (' + emp.department + ')'}"></option>
+                    </datalist>
+                    <button type="submit" class="btn btn-primary">Check Clearance</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 30-Day Warranty Expiry Radar -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">30-Day Warranty Expiry Radar</h3>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Asset Name</th>
+                        <th>Serial No</th>
+                        <th>Category</th>
+                        <th>Warranty Expiry</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="a : ${expiringAssets}">
+                        <td th:text="${a.id}"></td>
+                        <td th:text="${a.assetName}"></td>
+                        <td class="cell-muted" th:text="${a.serialNo}"></td>
+                        <td th:text="${a.category}"></td>
+                        <td>
+                            <span th:text="${a.warrantyExpiry}"></span>
+                            <span class="pill pill-amber" style="margin-left: 6px;">Expiring Soon</span>
+                        </td>
+                        <td>
+                            <span class="pill"
+                                  th:classappend="${a.assetStatus.name() == 'AVAILABLE'} ? 'pill-green' :
+                                                  (${a.assetStatus.name() == 'ASSIGNED'} ? 'pill-cyan' :
+                                                  (${a.assetStatus.name() == 'UNDER_REPAIR'} ? 'pill-amber' : 'pill-neutral'))"
+                                  th:text="${a.assetStatus}"></span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(expiringAssets)}">
+                        <td colspan="6" class="empty-state">No warranties expiring in the next 30 days.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 50% Repair Cost-to-Value Retirement Alert -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">50% Repair Cost-to-Value Retirement Alert</h3>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Asset Name</th>
+                        <th>Serial No</th>
+                        <th>Purchase Cost</th>
+                        <th>Total Repair Cost</th>
+                        <th>Status</th>
+                        <th>Recommendation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="a : ${highCostAssets}">
+                        <td th:text="${a.id}"></td>
+                        <td th:text="${a.assetName}"></td>
+                        <td class="cell-muted" th:text="${a.serialNo}"></td>
+                        <td th:text="${a.cost}"></td>
+                        <td th:text="${repairTotals[a.id]}"></td>
+                        <td>
+                            <span class="pill pill-amber" th:text="${a.assetStatus}"></span>
+                        </td>
+                        <td><span class="pill pill-red">Consider Retire (&gt; 50% Cost)</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(highCostAssets)}">
+                        <td colspan="7" class="empty-state">No assets currently exceed the 50% repair cost threshold.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
