@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custody &amp; Offboarding - AssetWatch</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Custody Audit Trail &amp; Offboarding</h1>
+            <p class="page-subtitle">Process asset returns and verify employee offboarding clearance</p>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <!-- Scalable Offboarding Lookup Card -->
+    <div class="card">
+        <span class="section-label">Employee Offboarding Clearance Check</span>
+        <form th:action="@{/assignments/offboard/search}" method="get" class="lookup-form">
+            <input type="hidden" name="source" value="history">
+            <input type="text"
+                   name="query"
+                   list="historyEmployeeList"
+                   placeholder="Search employee by name or email..."
+                   autocomplete="off"
+                   required>
+            <datalist id="historyEmployeeList">
+                <option th:each="emp : ${employees}"
+                        th:value="${emp.email}"
+                        th:text="${emp.firstName + ' ' + emp.lastName + ' (' + emp.department + ')'}"></option>
+            </datalist>
+            <button type="submit" class="btn btn-primary">Check Clearance</button>
+        </form>
+    </div>
+
+    <!-- Audit Trail Table Card -->
+    <div class="card">
+        <div class="toolbar">
+            <h3 class="card-title">Asset Custody Audit Trail</h3>
+            <input type="text"
+                   id="auditFilterInput"
+                   onkeyup="filterCustodyTable()"
+                   placeholder="Filter audit trail by asset, employee, or status..."
+                   style="max-width: 340px;">
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Asset</th>
+                        <th>Employee</th>
+                        <th>Department</th>
+                        <th>Assign Date</th>
+                        <th>Return Date</th>
+                        <th>Note</th>
+                        <th>Status</th>
+                        <th>Return Action</th>
+                    </tr>
+                </thead>
+                <tbody id="custodyTableBody">
+                    <tr th:each="asg : ${assignments}">
+                        <td th:text="${asg.id}"></td>
+                        <td>
+                            <div th:text="${asg.asset.assetName}"></div>
+                            <div class="cell-muted" th:text="${asg.asset.serialNo}"></div>
+                        </td>
+                        <td>
+                            <div th:text="${asg.user.firstName + ' ' + asg.user.lastName}"></div>
+                            <div class="cell-muted" th:text="${asg.user.email}"></div>
+                        </td>
+                        <td th:text="${asg.user.department}"></td>
+                        <td th:text="${asg.assignDate}"></td>
+                        <td th:text="${asg.returnDate != null ? asg.returnDate : '-'}"></td>
+                        <td class="cell-muted" th:text="${asg.conditionNote}"></td>
+                        <td>
+                            <span class="pill"
+                                  th:classappend="${asg.assignmentStatus.name() == 'ACTIVE'} ? 'pill-cyan' : 'pill-green'"
+                                  th:text="${asg.assignmentStatus}"></span>
+                        </td>
+                        <td>
+                            <div class="cell-actions" th:if="${asg.assignmentStatus.name() == 'ACTIVE'}">
+                                <form th:action="@{/assignments/return/{id}(id=${asg.id})}" method="post" style="display:inline;">
+                                    <input type="hidden" name="damaged" value="false">
+                                    <button type="submit" class="btn btn-sm btn-primary">Return Good</button>
+                                </form>
+                                <form th:action="@{/assignments/return/{id}(id=${asg.id})}" method="post" style="display:inline;">
+                                    <input type="hidden" name="damaged" value="true">
+                                    <button type="submit" class="btn btn-sm btn-danger-outline">Return Damaged</button>
+                                </form>
+                            </div>
+                            <span class="cell-muted" th:if="${asg.assignmentStatus.name() == 'RETURNED'}">Completed</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(assignments)}">
+                        <td colspan="9" class="empty-state">No custody assignments recorded yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterCustodyTable() {
+        var term = document.getElementById("auditFilterInput").value.toLowerCase();
+        var rows = document.getElementById("custodyTableBody").getElementsByTagName("tr");
+        for (var i = 0; i < rows.length; i++) {
+            var text = rows[i].textContent.toLowerCase();
+            rows[i].style.display = text.indexOf(term) > -1 ? "" : "none";
+        }
+    }
+</script>
+</body>
+</html>
